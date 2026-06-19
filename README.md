@@ -134,7 +134,8 @@ Salary
 ∙ Attractive incentives and performance bonuses
 ∙ High growth and earning opportunities for performers
 
-# Resume <img width="615" height="647" alt="image" src="https://github.com/user-attachments/assets/f4bc6d57-06c8-45c5-b009-310c4e864f17" />
+# Resume 
+<img width="615" height="647" alt="image" src="https://github.com/user-attachments/assets/f4bc6d57-06c8-45c5-b009-310c4e864f17" />
 
 
 # Result
