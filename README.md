@@ -1,7 +1,5 @@
-<img width="1532" height="785" alt="Screenshot 2026-06-19 152758" src="https://github.com/user-attachments/assets/b7dc4782-3fd2-4cf3-9ae9-f332fbc9ed16" /># ResumeAI — Smart Resume Screening System
-
-> AI-powered resume screening with **semantic analysis + structural matching**.  
-> Honest, strict scoring. Works for any Job Description. Built with FastAPI.
+ # AI-powered resume screening with **semantic analysis + structural matching**.  
+ # Honest, strict scoring. Works for any Job Description. Built with FastAPI.
 
 ---
 <img width="1527" height="727" alt="Screenshot 2026-06-19 153231" src="https://github.com/user-attachments/assets/8ce954a2-1763-4892-83e7-ec998a4825f5" />
@@ -136,82 +134,8 @@ Salary
 ∙ Attractive incentives and performance bonuses
 ∙ High growth and earning opportunities for performers
 
-# Resume  [BDE_Resume_Rahul_Sharma.pdf](https://github.com/user-attachments/files/29133614/BDE_Resume_Rahul_Sharma.pdf)
- 
-%PDF-1.4
-%���� ReportLab Generated PDF document (opensource)
-1 0 obj
-<<
-/F1 2 0 R /F2 3 0 R
->>
-endobj
-2 0 obj
-<<
-/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
->>
-endobj
-3 0 obj
-<<
-/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
->>
-endobj
-4 0 obj
-<<
-/Contents 8 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 7 0 R /Resources <<
-/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
->> /Rotate 0 /Trans <<
+# Resume <img width="615" height="647" alt="image" src="https://github.com/user-attachments/assets/f4bc6d57-06c8-45c5-b009-310c4e864f17" />
 
->> 
-  /Type /Page
->>
-endobj
-5 0 obj
-<<
-/PageMode /UseNone /Pages 7 0 R /Type /Catalog
->>
-endobj
-6 0 obj
-<<
-/Author (\(anonymous\)) /CreationDate (D:20260619095020+00'00') /Creator (\(unspecified\)) /Keywords () /ModDate (D:20260619095020+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
-  /Subject (\(unspecified\)) /Title (\(anonymous\)) /Trapped /False
->>
-endobj
-7 0 obj
-<<
-/Count 1 /Kids [ 4 0 R ] /Type /Pages
->>
-endobj
-8 0 obj
-<<
-/Filter [ /ASCII85Decode /FlateDecode ] /Length 1295
->>
-stream
-Gatm:9lK&M&A@7.bb^$&ofA96h,@ge[n)Wte(BGaaG#o!&fZ^-8BSOKo&DeWD9#4a))Va'L*`#ShTWWXF:8b0@fN!b!0[RkIZ>RH@'PBpfBL-2#%idOVi,f+F#\b[0CFcgit7iTKubq2r.<56]5VkrUehB9,8Vh$>bJSkm_fFFM-uH3l^ej!J9etQaZdN"+'AF@+(+I[khkXr)F!DWKMMY3AJ4f44FHHuAkHPPDHU#A);JqlTden;IN6B^*Xr@&k]IP"ndO5llPRt8kIb>1FAc+V=WX@RT<?=F=uT\M@Wj>Q!o\WKl*)eN]_!c!Wra;n*fS-$kdO3;nUKb&ca+O8<d._!d29#3UF+N&an30,6o$lqs578cma9P$RZEm!/!M`e%@72,T5]KN<@(6FZYu5^QIb"F[focPND(9f9>GH\C5t&<i"?0u%!%T2R3h:gSZnh`P`5KF9(=F=;ScX8Q9NjSE5*!Pb[?T-^bC>:"7o#8"D0:KB"(7gA"&!N:bp.5FO]"e0isYG4IG!_JlPF1*H^?c?$MYN**6D-!<at&3EjmGXD<3j\c'pdc1T2H-J3e9lujH8?Q8,[j#5]&rqu?8+..fBhX;9TG-AD_p56I.gnH")1"MEL:)]9^>-r_P2DA&U170g_':$%8jp$(:hnPPYZE,?JIFup3Q[Y(h.AX>S(1B;$!<Kp=(!i:JRX!%JSLFpB`D`mt>$C]<\`>1t(:\_(YL3A*['SRr2"Bdhch4CRF8?;HP:=_@W-r%3DIknKA$ZZIr5p91;::)PKLE2HG9b<!50I$gqN58(35':d-3C<)GW=J.Nop/:AqDZrrGkq)1K\<jkJaU=D*Y:jPa*!D\MV,?;CAD"#V+'!Q\l:pjI5nlf9e$^@GMg%=\:D-_d;j?Ke(g1j&7813d'6#TP2#9oEMh,8@>6MH=UK%pq$N-hH&ifS4)6p9;EQ874m)GI-0PGUuoOGZ!*87mCSho-MrVbNV>;7<%mJXPB&<?pTb9=FtG-R8W*?(cbEk=Bd&a<3N!T);=-g%%3kY%WIJY,g)UZaW@3#E#o-anBGhaAKf9fBkZ.+-<EkI,oe3.5T^1]fcf]FN.IBIT!k2H%<eeImHNk1[<,#>]g@d/G/`X4#A4>^iZ)U2$)7/[JAhY26_)49dk!!qn7kL^p4kGj/Uhu_p,B@h5#uR88I'f*NF*6")5N&4ml-R>c#>tkB+pnZ;WK'-D^0+&tVe(68r@)JSFq[KpGiL-'r_[YnC\+22J%rOm51_Q"mL>#.b2GJJja)WKEC/^Ph4F_Xp_ON97UQ~>endstream
-endobj
-xref
-0 9
-0000000000 65535 f 
-0000000061 00000 n 
-0000000102 00000 n 
-0000000209 00000 n 
-0000000321 00000 n 
-0000000524 00000 n 
-0000000592 00000 n 
-0000000872 00000 n 
-0000000931 00000 n 
-trailer
-<<
-/ID 
-[<4ed79ab22e9243d3a1aad8e147815773><4ed79ab22e9243d3a1aad8e147815773>]
-% ReportLab generated PDF document -- digest (opensource)
-
-/Info 6 0 R
-/Root 5 0 R
-/Size 9
->>
-startxref
-2317
-%%EOF
 
 # Result
 <img width="1528" height="768" alt="Screenshot 2026-06-19 154506" src="https://github.com/user-attachments/assets/38def098-06d8-4259-9aa1-29f1065250ba" />
