@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ResumeAI — Smart Resume Screening System</title>
+  <meta name="description"
+    content="AI-powered resume screening with semantic analysis. Upload resumes, paste a Job Description, and get honest ranked scores with skill breakdowns." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+
+<body>
+
+  <!-- ── BACKGROUND ──────────────────────────────────────────── -->
+  <div class="bg-orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="noise-overlay" aria-hidden="true"></div>
+
+  <!-- ── HEADER ─────────────────────────────────────────────── -->
+  <header class="header">
+    <div class="container header-inner">
+      <div class="logo">
+        <span class="logo-icon" aria-hidden="true">⬡</span>
+        <span class="logo-text">Resume<span class="accent">AI</span></span>
+      </div>
+      <div class="header-badge">
+        <span class="badge-dot" id="status-dot"></span>
+        <span id="status-text">Connecting…</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── HERO ───────────────────────────────────────────────── -->
+  <section class="hero">
+    <div class="container">
+      <h1 class="hero-title">
+        Screen Smarter,<br />
+        <span class="gradient-text">Hire Better</span>
+      </h1>
+      <!-- <p class="hero-sub">
+        Semantic AI + structural analysis. Honest scores. No keyword stuffing.
+        Works for <em>any</em> Job Description.
+      </p> -->
+      <div class="hero-pills" aria-label="Features">
+        <span class="pill"> Semantic Analysis</span>
+        <span class="pill"> Skill Gap Detection</span>
+        <span class="pill"> Anti-Inflation Scoring</span>
+        <span class="pill"> PDF · DOCX · TXT</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── MAIN FORM ───────────────────────────────────────────── -->
+  <main class="container main-grid" id="main-content">
+
+    <!-- Left: Inputs -->
+    <div class="panel glass" id="input-panel">
+      <form id="screening-form" novalidate>
+
+        <!-- JD Section -->
+        <div class="section-header">
+          <span class="section-icon" aria-hidden="true"></span>
+          <div>
+            <h2 class="section-title">Job Description</h2>
+            <p class="section-sub">Paste the complete JD for accurate analysis</p>
+          </div>
+        </div>
+
+        <div class="field-wrap">
+          <textarea id="jd-input" name="job_description"
+            placeholder="Paste the full job description here…&#10;&#10;Example:&#10;We are looking for a Python Backend Developer with 3+ years of experience in FastAPI, PostgreSQL, Docker, and AWS..."
+            rows="12" required aria-label="Job Description"></textarea>
+          <div class="jd-meta">
+            <span id="jd-char-count" class="char-count">0 chars</span>
+            <span id="jd-skill-preview" class="skill-preview-badge" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <!-- Resume Upload Section -->
+        <div class="section-header" style="margin-top:2rem">
+          <span class="section-icon" aria-hidden="true"></span>
+          <div>
+            <h2 class="section-title">Upload Resumes</h2>
+            <p class="section-sub">PDF, DOCX, or TXT — up to 20 files</p>
+          </div>
+        </div>
+
+        <!-- Drop Zone -->
+        <div class="drop-zone" id="drop-zone" tabindex="0" role="button"
+          aria-label="Drop resumes here or click to browse">
+          <div class="drop-icon" aria-hidden="true">⬆</div>
+          <p class="drop-primary">Drop resumes here</p>
+          <p class="drop-secondary">or <span class="drop-link">click to browse</span></p>
+          <input type="file" id="resume-input" name="resumes" multiple accept=".pdf,.docx,.txt" style="display:none"
+            aria-hidden="true" />
+        </div>
+
+        <!-- File List -->
+        <ul class="file-list" id="file-list" aria-label="Uploaded files" aria-live="polite"></ul>
+
+        <!-- Submit -->
+        <button type="submit" id="submit-btn" class="btn-primary" disabled aria-label="Start screening resumes">
+          <span class="btn-icon" aria-hidden="true"></span>
+          <span class="btn-text">Start Screening</span>
+          <span class="btn-loader" aria-hidden="true"></span>
+        </button>
+
+        <p class="form-note" id="form-error" role="alert" aria-live="assertive"></p>
+
+      </form>
+    </div>
+
+    <!-- Right: Results -->
+    <div class="panel" id="results-panel" aria-live="polite">
+
+      <!-- Placeholder -->
+      <div class="results-placeholder" id="results-placeholder">
+        <div class="placeholder-icon" aria-hidden="true"></div>
+        <h3>Results will appear here</h3>
+        <p>Fill in the JD and upload resumes, then click <strong>Start Screening</strong></p>
+      </div>
+
+      <!-- Loading State -->
+      <div class="results-loading" id="results-loading" hidden>
+        <div class="loading-ring" aria-hidden="true">
+          <svg viewBox="0 0 100 100" class="ring-svg">
+            <circle cx="50" cy="50" r="40" class="ring-bg" />
+            <circle cx="50" cy="50" r="40" class="ring-progress" />
+          </svg>
+        </div>
+        <p class="loading-text">Analyzing resumes…</p>
+        <p class="loading-sub" id="loading-sub">Loading semantic model</p>
+      </div>
+
+      <!-- Results Content -->
+      <div id="results-content" hidden>
+
+        <!-- Summary Bar -->
+        <div class="summary-bar glass" id="summary-bar">
+          <div class="summary-title-row">
+            <h2 class="summary-title" id="summary-job-title">Results</h2>
+            <button class="btn-clear" id="clear-btn" aria-label="Clear results">✕ Clear</button>
+          </div>
+          <p class="summary-text" id="summary-text"></p>
+          <div class="summary-stats" id="summary-stats"></div>
+        </div>
+
+        <!-- JD Skills -->
+        <div class="jd-skills-section glass" id="jd-skills-section" hidden>
+          <p class="skills-label">JD Required Skills</p>
+          <div class="skills-chips" id="jd-skills-chips"></div>
+        </div>
+
+        <!-- Candidate Cards -->
+        <div class="cards-list" id="cards-list"></div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ── DETAIL MODAL ────────────────────────────────────────── -->
+  <div class="modal-overlay" id="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal glass" id="modal">
+      <button class="modal-close" id="modal-close" aria-label="Close details">✕</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <p>ResumeAI · Created by Aarti Patel</p>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+
+</html>
