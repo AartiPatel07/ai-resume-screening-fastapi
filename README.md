@@ -1,208 +1,166 @@
- # AI-powered resume screening with **semantic analysis + structural matching**.  
- # Honest, strict scoring. Works for any Job Description. Built with FastAPI.
+# AI Resume Screening System
 
----
-<img width="1527" height="727" alt="Screenshot 2026-06-19 153231" src="https://github.com/user-attachments/assets/8ce954a2-1763-4892-83e7-ec998a4825f5" />
+A FastAPI service that ranks resumes against a job description. It combines sentence-embedding similarity with skill, experience and education scoring, and explains each result.
 
+A personal project, built independently of employer work.
+
+![Screening results in the web UI](https://github.com/user-attachments/assets/38def098-06d8-4259-9aa1-29f1065250ba)
 
 ## Features
 
-- **Semantic Analysis** — `sentence-transformers` (MiniLM) for true contextual matching
-- **Skill Gap Detection** — 500+ skills taxonomy across 20+ domains
-- **Anti-Inflation Scoring** — Hard penalties for low semantic match, missing critical skills
-- **Multi-format** — Accepts PDF, DOCX, TXT resumes (up to 20 at once)
-- **Clean UI** — Dark glassmorphism frontend served by FastAPI
+- Screens up to 20 resumes (PDF, DOCX or TXT, 5 MB each) against one job description
+- Semantic similarity with `sentence-transformers` (`all-MiniLM-L6-v2`), with a TF-IDF fallback if the model cannot load
+- Skill matching against a taxonomy of 422 skills in 16 domains, with required skills weighted double
+- Explicit penalties for irrelevant resumes and missing required skills
+- Matched, missing and extra skills plus a short written explanation for every candidate
+- Web UI and a REST API with interactive documentation
 
----
+## Architecture
 
-## Scoring Weights
-
-| Dimension          | Weight | Description |
-|--------------------|--------|-------------|
-| Semantic Similarity | 35%   | Embedding cosine similarity (JD vs Resume) |
-| Skill Match         | 40%   | Weighted matched/missing skills ratio |
-| Experience Match    | 15%   | Years detected vs JD requirement |
-| Education Match     | 10%   | Degree level relevance |
-
-**Anti-inflation rules:**
-- Semantic score < 0.25 → overall score capped at 42
-- Missing critical required skills → up to -25 point penalty
-- Skill match ratio < 15% → additional penalty
-
----
-
-## Setup
-
-### 1. Clone / Navigate to project
-
-```bash
-cd "Smart Resume Screening System"
+```mermaid
+flowchart LR
+    U[Web UI / API client] -->|job description + resumes| API[FastAPI /api/screen]
+    API --> JD[JD parser]
+    API --> RP[Resume parser]
+    JD --> M[Matcher]
+    RP --> M
+    M --> S[Scorer and penalties]
+    S --> R[Ranked results with explanations]
 ```
 
-### 2. Create a virtual environment (recommended)
+## How scoring works
+
+| Dimension | Weight | Measures |
+|---|---|---|
+| Skill match | 40% | Share of job-description skills found, required skills counted twice |
+| Semantic similarity | 35% | Cosine similarity of the two text embeddings |
+| Experience | 15% | Years stated in the resume against the requirement |
+| Education | 10% | Highest degree level detected |
+
+Penalties applied to the weighted score:
+
+| Condition | Effect |
+|---|---|
+| Semantic similarity below 0.25 | Score capped at 42 before other penalties |
+| Required skills missing | Up to 25 points, in proportion to the share missing (ignored if 3 points or fewer) |
+| Fewer than 15% of skills matched, with 5 or more in the job description | Up to 7.5 points |
+
+Grades: Excellent (80+), Good (65+), Average (50+), Weak (35+), otherwise Not Suitable.
+
+### Worked example
+
+A sales resume screened against a business development role:
+
+| Dimension | Score | Weighted |
+|---|---|---|
+| Skill match | 50.0 | 20.00 |
+| Semantic similarity | 52.0 | 18.20 |
+| Experience | 75.0 | 11.25 |
+| Education | 100.0 | 10.00 |
+| Weighted total | | 59.45 |
+| One of three required skills missing | | -8.33 |
+| **Final: Average Match** | | **51.1** |
+
+![Score breakdown for one candidate](https://github.com/user-attachments/assets/6c31b35e-48be-4d98-8b88-8e1dac4acfbd)
+
+## Quick start
+
+Requires Python 3.11.
 
 ```bash
+git clone https://github.com/AartiPatel07/Smart-Resume-Screening-System-AI-Powered-.git
+cd Smart-Resume-Screening-System-AI-Powered-
 python -m venv venv
-
-# Windows
-venv\Scripts\activate
-
-# Linux / Mac
-source venv/bin/activate
-```
-
-### 3. Install dependencies
-
-```bash
+source venv/bin/activate          # Windows: venv\Scripts\activate
 pip install -r backend/requirements.txt
-```
-
-### 4. Download spaCy language model
-
-```bash
-python -m spacy download en_core_web_sm
-```
-
----
-
-## Running the API
-
-```bash
 cd backend
 python main.py
 ```
 
-Server starts at: **http://localhost:8000**
+The embedding model is downloaded on first start. Then open:
 
-- **UI:** http://localhost:8000/
-- **API Docs:** http://localhost:8000/docs
-- **Health:** http://localhost:8000/api/health
+- Web UI: http://localhost:8000/
+- API documentation: http://localhost:8000/docs
+- Health check: http://localhost:8000/api/health
 
----
+### Docker
 
-## API Usage
+```bash
+docker build -t resume-screener .
+docker run --rm -p 8000:8000 resume-screener
+```
 
-### `POST /api/screen`
+## API
 
-Screen resumes against a Job Description.
+`POST /api/screen` takes multipart form data.
 
-**Form Data:**
 | Field | Type | Description |
-|-------|------|-------------|
-| `job_description` | string | Full JD text (min 50 chars) |
-| `resumes` | file(s) | PDF, DOCX, or TXT files |
+|---|---|---|
+| `job_description` | string | Full job description, at least 50 characters |
+| `resumes` | files | One to 20 PDF, DOCX or TXT files |
 
-**Example with curl:**
-# Job Title: Business Development Executive (BDE)
-Company
-MDN Salesforce is a top-rated channel partner real estate company committed to helping clients
-make informed and confident property decisions. We offer zero brokerage and 100% expert
-guidance, ensuring complete transparency throughout the home-buying journey.
-From understanding client budgets and lifestyle needs to shortlisting the right property,
-managing documentation, and supporting clients until key handover, our experienced real
-estate professionals guide customers at every step.
-Whether you are a first-time homebuyer, investor, or end-user, MDN Salesforce ensures a
-smooth, stress-free, and reliable experience — because your dream home deserves the right
-guidance.
-Job Role
-We are looking for enthusiastic and target-oriented individuals for the role of Business
-Development Executive (BDE) to handle lead generation, client coordination, and sales support
-in the real estate industry.
-Roles & Responsibilities
-As a Business Development Executive, your key responsibilities will include:
-∙ Generating leads through calls, references, social media, and other sources ∙
-Understanding client requirements and suggesting suitable property options ∙
-Coordinating and conducting client meetings and property site visits
-∙ Explaining project details, pricing, offers, and investment opportunities to clients ∙
-Maintaining regular follow-ups with prospective clients
-∙ Converting leads into successful sales opportunities
-∙ Achieving assigned sales targets and contributing to overall team goals
-∙ Maintaining daily reports, client records, and activity updates
-∙ Building and maintaining strong client relationships
-Note: The above responsibilities are indicative in nature and may be modified or expanded
-based on business requirements.
-Qualifications
-∙ Fresher’s / Final-Year Students / Recent Graduates can apply
-∙ Bachelor’s degree in any stream preferred.
-∙ Strong communication and interpersonal skills
-Skills Required
-∙ Strong communication, convincing, and client handling skills
-∙ Basic understanding of sales, marketing, and MS Excel reporting
-∙ Confident, self-motivated, and target-oriented mindset.
-Salary
-∙ Salary up to ₹3 – ₹6 LPA.
-∙ Attractive incentives and performance bonuses
-∙ High growth and earning opportunities for performers
-
-# Resume 
-<img width="615" height="647" alt="image" src="https://github.com/user-attachments/assets/f4bc6d57-06c8-45c5-b009-310c4e864f17" />
-
-
-# Result
-<img width="1528" height="768" alt="Screenshot 2026-06-19 154506" src="https://github.com/user-attachments/assets/38def098-06d8-4259-9aa1-29f1065250ba" />
-
-<img width="1530" height="722" alt="Screenshot 2026-06-19 154354" src="https://github.com/user-attachments/assets/6c31b35e-48be-4d98-8b88-8e1dac4acfbd" />
-
----
-## Example 2 outputs (Same resume on different JD)
-<img width="1536" height="776" alt="Screenshot 2026-06-19 153006" src="https://github.com/user-attachments/assets/c42c4562-71c6-422b-a7a6-a5b8256e0777" />
-
-<img width="1536" height="732" alt="Screenshot 2026-06-19 152947" src="https://github.com/user-attachments/assets/efe2e30f-e691-412e-95e1-e701849e5fd7" />
-
----
-
-## Approach Explanation
-
-### 1. Resume Parsing
-- **PDF** → `pdfplumber` (handles multi-column layouts)
-- **DOCX** → `python-docx` (paragraphs + tables)
-- **TXT** → multi-encoding fallback
-- Extracts: candidate name (heuristic), experience years (regex + date ranges), education level
-
-### 2. JD Parsing
-- Extracts skills using multi-strategy: taxonomy matching (exact + phrase), section detection (`Skills:`, `Requirements:`)
-- Classifies skills into **required** vs **preferred** based on contextual language
-- Extracts experience requirement (range, min, or exact)
-
-### 3. Matching Engine (Dual Layer)
-- **Semantic layer:** `sentence-transformers/all-MiniLM-L6-v2` encodes JD + resume, computes cosine similarity
-- **Structural layer:** Skill taxonomy matching, experience comparison, education check
-
-### 4. Scoring (Anti-Inflation)
-- Weighted formula across 4 dimensions
-- 3 hard penalty rules to prevent inflated scores from keyword stuffing
-- Grades: Excellent (≥80) / Good (≥65) / Average (≥50) / Weak (≥35) / Not Suitable (<35)
-
----
-<img width="1532" height="785" alt="Screenshot 2026-06-19 152758" src="https://github.com/user-attachments/assets/32e925ef-86b4-43ec-b38f-97a4813d1ffd" />
-
-
-## Project Structure
-
-```
-Smart Resume Screening System/
-├── backend/
-│   ├── main.py              # FastAPI app
-│   ├── models.py            # Pydantic schemas
-│   ├── skill_taxonomy.py    # 500+ skills database
-│   ├── resume_parser.py     # PDF/DOCX/TXT parsing
-│   ├── jd_parser.py         # JD requirement extraction
-│   ├── matcher.py           # Semantic + TF-IDF engine
-│   ├── scorer.py            # Scoring + explanation
-│   └── requirements.txt
-├── frontend/
-│   ├── index.html           # UI
-│   ├── style.css            # Dark glassmorphism design
-│   └── app.js               # Frontend logic
-└── README.md
-
-
+```bash
+curl -X POST http://localhost:8000/api/screen \
+  -F "job_description=Job Title: Junior Python Developer
+Required: Python, FastAPI, SQL and Docker
+1+ years of experience
+Bachelor's degree" \
+  -F "resumes=@candidate_a.pdf" \
+  -F "resumes=@candidate_b.docx"
 ```
 
----
+The response holds the detected job title and key skills, a summary, and `results` sorted by `overall_score`. Each result includes the four dimension scores, `grade`, `matched_skills`, `missing_skills`, `extra_skills`, `explanation` and any `penalty_reason`.
 
-## Notes
+![API documentation](https://github.com/user-attachments/assets/32e925ef-86b4-43ec-b38f-97a4813d1ffd)
 
-- First run downloads the `all-MiniLM-L6-v2` model (~90MB) — subsequent runs load from cache
-- For best results, paste the **complete** JD including responsibilities and requirements
-- Scanned/image PDFs will return low scores (no text can be extracted)
+## Project structure
+
+```
+backend/
+  main.py             API routes and orchestration
+  resume_parser.py    Text extraction, name, experience, education
+  jd_parser.py        Title, skills and experience requirement
+  matcher.py          Similarity and matching
+  scorer.py           Weights, penalties, grades, explanations
+  skill_taxonomy.py   Skills, aliases, education levels
+  models.py           Request and response schemas
+  tests/              Scoring tests
+frontend/             HTML, CSS and JavaScript UI
+```
+
+## Tests
+
+```bash
+pip install pytest
+cd backend
+python -m pytest -q
+```
+
+The tests cover the scoring rules only, not parsing or the API.
+
+## Limitations
+
+- **Long documents are truncated.** The embedding model reads about the first 256 word pieces of each text, so later pages do not affect semantic similarity.
+- **Experience is read only from explicit statements** such as "2 years of experience". Date ranges are not added up.
+- **Skill matching can produce false positives.** Inside a skills section, "engineering" also matches the skill `gin`.
+- **English and ASCII only.** Other characters are removed, which affects accented and non-Latin names.
+- **One-word job titles** such as "Developer" are not extracted cleanly.
+- **No OCR.** Scanned, image-only PDFs cannot be read.
+- **No authentication.** Intended for local use.
+- **Accuracy has not been evaluated** against human rankings.
+
+## Roadmap
+
+- [ ] Embed resumes in chunks and aggregate the similarities
+- [ ] Match skills on word boundaries everywhere
+- [ ] Calculate experience from date ranges
+- [ ] Evaluate rankings against a hand-labelled set
+- [ ] Add authentication and restrict CORS
+
+## Responsible use
+
+Scores are meant to help a person review applications. They should not be used to accept or reject candidates automatically.
+
+## Author
+
+**Aarti Patel**, AI/ML Engineer · [GitHub](https://github.com/AartiPatel07)
