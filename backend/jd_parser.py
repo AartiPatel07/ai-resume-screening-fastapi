@@ -31,7 +31,7 @@ def extract_job_title(jd_text: str) -> str:
             title = match.group(1).strip()
             # Clean up
             title = re.sub(r'[^\w\s/]', '', title).strip()
-            if 3 <= len(title.split()) <= 6:
+            if 2 <= len(title.split()) <= 6:
                 return title.title()
 
     # Fallback: first non-empty line that has < 8 words
