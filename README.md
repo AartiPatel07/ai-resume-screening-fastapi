@@ -68,8 +68,8 @@ A sales resume screened against a business development role:
 Requires Python 3.11.
 
 ```bash
-git clone https://github.com/AartiPatel07/Smart-Resume-Screening-System-AI-Powered-.git
-cd Smart-Resume-Screening-System-AI-Powered-
+git clone https://github.com/AartiPatel07/ai-resume-screening-fastapi.git
+cd ai-resume-screening-fastapi
 python -m venv venv
 source venv/bin/activate          # Windows: venv\Scripts\activate
 pip install -r backend/requirements.txt
